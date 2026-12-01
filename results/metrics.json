@@ -1,13 +1,12 @@
 {
-  "dataset": "synthetic cybersecurity-style security events",
-  "note": "Demo results generated from a safe synthetic dataset; not a production malware benchmark.",
-  "accuracy": 0.9552,
-  "precision": 0.9641,
-  "recall": 0.9077,
-  "f1_score": 0.935,
-  "roc_auc": 0.9548,
-  "samples": 5000,
-  "features": 14,
-  "model": "MLP neural network classifier with two hidden layers",
-  "xai_method": "Permutation importance over tabular security-event features"
+  "dataset": "UNSW-NB15 official training/testing partition",
+  "accuracy": 0.8613,
+  "precision": 0.8124,
+  "recall": 0.9727,
+  "f1_score": 0.8854,
+  "roc_auc": 0.9755,
+  "train_rows": 175341,
+  "test_rows": 82332,
+  "raw_features": 42,
+  "xai_method": "Permutation importance on raw columns (20000 test rows, 5 repeats, F1)"
 }

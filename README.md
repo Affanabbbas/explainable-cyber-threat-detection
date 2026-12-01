@@ -1,171 +1,70 @@
-# Explainable Cyber Threat Detection using Machine Learning and XAI
+# Explainable Cyber Threat Detection on UNSW-NB15
 
-A GitHub-ready defensive cybersecurity project that demonstrates how machine learning and explainable AI can be used for cyber-threat detection from security-event features.
+A defensive ML pipeline for network intrusion detection: an MLP classifier trained on the official UNSW-NB15 train/test partition, with permutation-importance explanations.
 
-This project is designed to align with research directions such as:
+> **Dataset note:** UNSW-NB15 (Moustafa and Slay) was built in a cyber-range lab from a mix of realistic normal traffic and *synthetically generated* attack behaviour. It is a public benchmark, not production traffic.
 
-- Malware analysis
-- Explainable AI
-- Digital forensics
-- Applied deep learning / applied machine learning
-- Anomaly and threat detection
-
-> **Important:** This repository uses a safe synthetic cybersecurity-style dataset for demonstration. It does not contain malware samples, exploit code, or offensive security tooling. The results are demo results and should not be interpreted as production malware-detection performance.
-
----
-
-## Project Overview
-
-The project builds a cyber-threat detection pipeline using tabular security-event features such as failed logins, suspicious DNS queries, file entropy, registry modifications, outbound connections, and privilege events. A neural-network classifier is trained to distinguish benign from suspicious activity, followed by explainability analysis to identify which features contributed most to the model decisions.
-
-The main goal is to show the connection between **applied machine learning**, **explainable AI**, and **security-sensitive applications**.
-
----
-
-## Repository Structure
-
-```text
-explainable-cyber-threat-detection/
-├── data/
-│   └── sample_security_events.csv
-├── docs/
-│   ├── CV_PROJECT_DESCRIPTION.md
-│   └── RESEARCH_ALIGNMENT.md
-├── notebooks/
-│   └── README.md
-├── results/
-│   ├── classification_report.txt
-│   ├── metrics.json
-│   ├── xai_feature_importance.csv
-│   └── figures/
-│       ├── confusion_matrix.png
-│       ├── precision_recall_curve.png
-│       ├── roc_curve.png
-│       ├── training_loss.png
-│       └── xai_feature_importance.png
-├── src/
-│   ├── generate_synthetic_security_data.py
-│   └── train_xai_model.py
-├── .gitignore
-├── LICENSE
-├── PROJECT_SUMMARY.md
-├── README.md
-└── requirements.txt
-```
-
----
-
-## Demo Results
-
-The included demo run uses a safe synthetic dataset with 5,000 security-event records and 14 features.
+## Results (official partition, single run, seed 42)
 
 | Metric | Value |
 |---|---:|
-| Accuracy | 0.9552 |
-| Precision | 0.9641 |
-| Recall | 0.9077 |
-| F1-score | 0.9350 |
-| ROC-AUC | 0.9548 |
+| Accuracy | 0.8613 |
+| Precision | 0.8124 |
+| Recall | 0.9727 |
+| F1-score | 0.8854 |
+| ROC-AUC | 0.9755 |
 
----
+Train: 175,341 rows (68.1% attack). Test: 82,332 rows (55.1% attack). The class balance differs between splits, and the model over-predicts attacks at the 0.5 threshold (high recall, lower precision).
 
-## Visual Results
+## Explainability: permutation importance (F1 drop, top 10)
 
-### Confusion Matrix
+| Feature | Mean importance |
+|---|---:|
+| sttl | 0.0361 |
+| dttl | 0.0356 |
+| service | 0.0235 |
+| ct_state_ttl | 0.0232 |
+| synack | 0.0184 |
+| state | 0.0183 |
+| ct_dst_src_ltm | 0.0176 |
+| ct_srv_src | 0.0129 |
+| ct_srv_dst | 0.0125 |
+| dmean | 0.0115 |
 
-![Confusion Matrix](results/figures/confusion_matrix.png)
+Computed on 20,000 test rows, 5 repeats. Figures are in `results/figures/`.
 
-### ROC Curve
+## Limitations (please read)
 
-![ROC Curve](results/figures/roc_curve.png)
+- Single seed and a single model; no baseline comparison yet.
+- The top features are TTL-related. They may reflect how the testbed generated traffic rather than genuine attack behaviour, so these importances show what the model uses, not what is causally malicious. An ablation without the TTL features has not been run yet.
+- Permutation importance splits credit among correlated features, so the ranking is not stable evidence on its own.
+- The 0.5 decision threshold was not tuned.
 
-### Precision-Recall Curve
-
-![Precision-Recall Curve](results/figures/precision_recall_curve.png)
-
-### XAI Feature Importance
-
-![XAI Feature Importance](results/figures/xai_feature_importance.png)
-
-### Training Loss
-
-![Training Loss](results/figures/training_loss.png)
-
----
-
-## Methodology
-
-1. Generate or load cybersecurity-style event data.
-2. Train a neural-network classifier for benign vs suspicious activity.
-3. Evaluate using accuracy, precision, recall, F1-score, and ROC-AUC.
-4. Apply model-agnostic explainability using permutation importance.
-5. Identify security-event features that contribute most to suspicious activity detection.
-
----
-
-## Features Used
-
-The demo dataset includes the following security-inspired features:
-
-- Flow duration
-- Packet count
-- Byte rate
-- Failed logins
-- Suspicious DNS queries
-- File entropy
-- Process count
-- File write count
-- Registry modifications
-- Outbound connections
-- Unique destination IPs
-- Port scan score
-- Privilege events
-- Executable downloads
-
-These features are inspired by common signals used in intrusion detection, malware behavior analysis, and digital forensic investigation.
-
----
-
-## How to Run
+## How to run
 
 ```bash
 pip install -r requirements.txt
-python src/generate_synthetic_security_data.py
-python src/train_xai_model.py
+mkdir -p data/unsw   # place the two UNSW-NB15 CSV files here
+python src/train_unsw_nb15.py --train data/unsw/<175,341-row file>.csv --test data/unsw/<82,332-row file>.csv
 ```
 
-All outputs will be saved in the `results/` folder.
+Download: https://research.unsw.edu.au/projects/unsw-nb15-dataset. Mirrors name the files inconsistently, so check row counts: train must have 175,341 rows and test 82,332. The script prints both counts at start. It drops `id` and `attack_cat` (the latter would leak the label).
 
----
+## Planned next steps
 
-## Research Relevance
+- TTL-feature ablation and multi-seed runs with confidence intervals.
+- Baselines (logistic regression, random forest) and threshold tuning.
+- Integrated Gradients and an explanation-faithfulness test.
 
-This project shows how an applied ML pipeline can be extended toward cybersecurity research by combining:
+## Citation
 
-- Threat detection
-- Anomaly detection
-- Explainable AI
-- Security-event modeling
-- Reliable decision support
+Moustafa, N. and Slay, J. "UNSW-NB15: a comprehensive data set for network intrusion detection systems." MilCIS, IEEE, 2015.
+Moustafa, N. and Slay, J. "The evaluation of Network Anomaly Detection Systems: Statistical analysis of the UNSW-NB15 data set and the comparison with the KDD99 data set." Information Security Journal: A Global Perspective, 2016.
 
-Possible research extensions include:
+## Safe-use statement
 
-- Replacing the synthetic dataset with CICIDS2017, CICIDS2018, UNSW-NB15, or EMBER-style features
-- Comparing MLP, CNN, Transformer, and graph-based models
-- Adding SHAP, LIME, or Integrated Gradients
-- Studying adversarial robustness of threat detection models
-- Applying graph neural networks to process-level or network-flow graphs
-
----
-
-## Safe-Use Statement
-
-This repository is intended only for defensive cybersecurity research and education. It does not include malware samples or instructions for offensive actions.
-
----
+Defensive research and education only. No malware samples or offensive tooling.
 
 ## Author
 
-**M. Affan Abbas**  
-Machine Learning Engineer & Researcher  
-Research interests: Explainable AI, Applied Deep Learning, Anomaly Detection, Graph Neural Networks, Trustworthy AI, and AI for Security.
+M. Affan Abbas, Machine Learning Engineer & Researcher

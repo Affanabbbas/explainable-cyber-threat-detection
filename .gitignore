@@ -5,3 +5,6 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 .DS_Store
+
+# UNSW-NB15 raw data (download separately, see README)
+data/unsw/

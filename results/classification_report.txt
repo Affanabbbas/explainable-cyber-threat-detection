@@ -1,8 +1,8 @@
               precision    recall  f1-score   support
 
-      benign       0.95      0.98      0.97       806
-  suspicious       0.96      0.91      0.94       444
+      normal       0.96      0.72      0.82     37000
+      attack       0.81      0.97      0.89     45332
 
-    accuracy                           0.96      1250
-   macro avg       0.96      0.94      0.95      1250
-weighted avg       0.96      0.96      0.95      1250
+    accuracy                           0.86     82332
+   macro avg       0.88      0.85      0.85     82332
+weighted avg       0.88      0.86      0.86     82332
